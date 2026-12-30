@@ -29,6 +29,13 @@ narrative:
     number of rounds. It is kept in the data, which is why the mean is reported next to the median, the
     rank test and the bootstrap. The metric uses the "revenue" type, which means "zero-inflated and
     heavy-tailed" and does not mean money.
+  takeaways:
+    - >-
+      A plausible idea can hurt. The later gate gives more free play, but fewer players are still there after a week.
+    - >-
+      The sample ratio deserves a question to the engineering team. The decision does not depend on it, because it keeps the existing version.
+    - >-
+      For very skewed counts, the mean alone is fragile. The report shows several estimates, and the predictive checks show when the parametric model must be ignored.
   limitations:
     - Installation dates are not recorded, so novelty, seasonality and the duration of the test cannot be checked.
     - Many players never reached level 30 and never saw any gate. This dilutes the measured effect.

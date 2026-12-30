@@ -36,6 +36,13 @@ narrative:
   data_notes: >-
     The covariate is the amount spent before the experiment. The generator is simulate_checkout() in
     abkit/simulate.py.
+  takeaways:
+    - >-
+      The refund guardrail looks worse, although the simulator does not change refunds per order: this is a false alarm, and a real team could not know it. The rule asks for more data and neither ignores the signal nor cancels a good feature.
+    - >-
+      Guardrails need their own power calculation. This test was sized for conversion only, and there are far fewer orders than visitors.
+    - >-
+      CUPED gives a narrower interval for free, as long as the covariate is measured before the assignment.
   limitations:
     - The data is simulated. The result says nothing about real checkout pages.
     - Any difference between segments is noise by construction.

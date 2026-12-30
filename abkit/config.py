@@ -89,6 +89,7 @@ class Narrative(_Strict):
 
     background: str = ""
     data_notes: str = ""
+    takeaways: list[str] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
 
 

@@ -29,6 +29,13 @@ narrative:
     Some rows contradict themselves: a control user who saw the new page, or a treatment user who saw the
     old one. We cannot know which field is wrong, so these rows are removed before the analysis instead of
     being reassigned.
+  takeaways:
+    - >-
+      "Not significant" is not the end of the analysis. Because the sample is large, the interval also excludes an effect big enough to matter, and that is what justifies stopping.
+    - >-
+      Cleaning before testing matters. Users seen in both groups, or shown the wrong page, would have blurred the comparison.
+    - >-
+      Two segments with opposite signs are expected when the true effect is close to zero. The corrected p-values and the shrunken effects protect against reading a story into them.
   limitations:
     - The file has no guardrail metric (revenue, bounce rate, latency), so harm elsewhere cannot be excluded.
     - The file has no pre-period covariate, so CUPED cannot be applied.

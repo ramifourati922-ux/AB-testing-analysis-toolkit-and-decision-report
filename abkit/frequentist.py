@@ -49,6 +49,8 @@ def _relative_ci(m_c: float, m_t: float, v_c: float, v_t: float, crit: float) ->
         return (m_t / m_c - 1 if m_c != 0 else float("nan")), float("nan"), float("nan")
     log_ratio = np.log(m_t / m_c)
     se = np.sqrt(v_c / m_c**2 + v_t / m_t**2)
+    if se > 1:  # a mean is too close to zero: a relative effect has no useful interval
+        return float(np.expm1(log_ratio)), float("nan"), float("nan")
     return (
         float(np.expm1(log_ratio)),
         float(np.expm1(log_ratio - crit * se)),

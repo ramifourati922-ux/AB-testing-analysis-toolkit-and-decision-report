@@ -68,6 +68,10 @@ def clean(data: pd.DataFrame, config: ExperimentConfig) -> tuple[pd.DataFrame, l
     if missing:
         raise ValueError(f"columns not found in the data: {', '.join(missing)}")
 
+    if not isinstance(data[c.group].dtype, (pd.StringDtype, pd.CategoricalDtype)):
+        # Labels such as 0/1 or True/False are compared as text.
+        text = data[c.group].astype(str).where(data[c.group].notna())
+        data = data.assign(**{c.group: text})
     checks: list[Check] = []
     frame = data[data[c.group].isin([config.control, config.treatment])]
     counts = frame[c.group].value_counts()

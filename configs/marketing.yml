@@ -25,6 +25,13 @@ narrative:
     plan. The sample ratio check is therefore weaker here than in a test with a documented split. The
     columns "total ads", "most ads day" and "most ads hour" are measured after assignment, so they are not
     used as segments: slicing by them would compare groups that are no longer comparable.
+  takeaways:
+    - >-
+      An uneven split is fine if it is planned. The precision is then limited by the smaller group.
+    - >-
+      With an effect this clear, the frequentist and Bayesian results are the same for any practical purpose, whatever the prior.
+    - >-
+      A test measures the average effect of being shown the ads. Finding the best number of ads per user needs another experiment, with exposure assigned at random.
   limitations:
     - The cost of the campaign is not in the file. "Ship" means the ads work, not that they are profitable.
     - Dates are not recorded, so novelty, ad fatigue and the duration of the test cannot be checked.
