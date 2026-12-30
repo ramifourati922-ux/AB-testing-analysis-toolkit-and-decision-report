@@ -1,0 +1,253 @@
+{
+ "alpha": 0.05,
+ "seed": 20260105,
+ "scale": 1.0,
+ "methods": [
+  {
+   "method": "Two-proportion z-test",
+   "metric": "binary",
+   "n_sims": 4992,
+   "false_positive_rate": 0.049479166666666664,
+   "power": 0.7948717948717948,
+   "expected_power": 0.7958506458661362,
+   "coverage": 0.9514222756410257
+  },
+  {
+   "method": "Beta-Binomial (uniform prior)",
+   "metric": "binary",
+   "n_sims": 2496,
+   "false_positive_rate": 0.05048076923076923,
+   "power": 0.7956730769230769,
+   "expected_power": null,
+   "coverage": 0.9487179487179487
+  },
+  {
+   "method": "Welch t-test + CUPED",
+   "metric": "binary",
+   "n_sims": 4992,
+   "false_positive_rate": 0.047275641025641024,
+   "power": 0.8727964743589743,
+   "expected_power": null,
+   "coverage": 0.9532251602564102
+  },
+  {
+   "method": "Welch t-test",
+   "metric": "continuous",
+   "n_sims": 4992,
+   "false_positive_rate": 0.055088141025641024,
+   "power": 0.7972756410256411,
+   "expected_power": 0.7981761964601346,
+   "coverage": 0.9473157051282052
+  },
+  {
+   "method": "Welch t-test + CUPED",
+   "metric": "continuous",
+   "n_sims": 4992,
+   "false_positive_rate": 0.04667467948717949,
+   "power": 0.9727564102564102,
+   "expected_power": 0.9746457174047345,
+   "coverage": 0.948417467948718
+  },
+  {
+   "method": "Mann-Whitney U",
+   "metric": "continuous",
+   "n_sims": 4992,
+   "false_positive_rate": 0.05368589743589743,
+   "power": 0.7830528846153846,
+   "expected_power": null,
+   "coverage": null
+  },
+  {
+   "method": "Normal-Normal (weak prior)",
+   "metric": "continuous",
+   "n_sims": 4992,
+   "false_positive_rate": 0.055088141025641024,
+   "power": 0.7972756410256411,
+   "expected_power": null,
+   "coverage": 0.9472155448717948
+  },
+  {
+   "method": "Bootstrap median, percentile",
+   "metric": "continuous",
+   "n_sims": 1992,
+   "false_positive_rate": 0.04919678714859438,
+   "power": 0.5848393574297188,
+   "expected_power": null,
+   "coverage": 0.955070281124498
+  },
+  {
+   "method": "Bootstrap median, bca",
+   "metric": "continuous",
+   "n_sims": 1992,
+   "false_positive_rate": 0.05773092369477912,
+   "power": 0.5908634538152611,
+   "expected_power": null,
+   "coverage": 0.9455321285140562
+  },
+  {
+   "method": "Welch t-test",
+   "metric": "revenue",
+   "n_sims": 4008,
+   "false_positive_rate": 0.053393213572854294,
+   "power": 0.717564870259481,
+   "expected_power": 0.7148893552133355,
+   "coverage": 0.9457335329341318
+  },
+  {
+   "method": "Welch t-test + CUPED",
+   "metric": "revenue",
+   "n_sims": 4008,
+   "false_positive_rate": 0.05464071856287425,
+   "power": 0.7287924151696606,
+   "expected_power": null,
+   "coverage": 0.9442365269461078
+  },
+  {
+   "method": "Bootstrap mean, percentile",
+   "metric": "revenue",
+   "n_sims": 1992,
+   "false_positive_rate": 0.05773092369477912,
+   "power": 0.7394578313253012,
+   "expected_power": null,
+   "coverage": 0.9400100401606426
+  },
+  {
+   "method": "Bootstrap mean, bca",
+   "metric": "revenue",
+   "n_sims": 1992,
+   "false_positive_rate": 0.06827309236947791,
+   "power": 0.7474899598393574,
+   "expected_power": null,
+   "coverage": 0.9317269076305221
+  },
+  {
+   "method": "Zero-inflated lognormal",
+   "metric": "revenue",
+   "n_sims": 1992,
+   "false_positive_rate": 0.05120481927710843,
+   "power": 0.767570281124498,
+   "expected_power": null,
+   "coverage": 0.9467871485943775
+  },
+  {
+   "method": "Delta method",
+   "metric": "ratio",
+   "n_sims": 4992,
+   "false_positive_rate": 0.04487179487179487,
+   "power": 0.8495592948717948,
+   "expected_power": null,
+   "coverage": 0.9527243589743589
+  }
+ ],
+ "naive_ratio": 0.1385,
+ "cuped": [
+  {
+   "rho": 0.3,
+   "theory": 0.09,
+   "reported": 0.09104767050653956,
+   "empirical": 0.09563392903317591,
+   "bias": 0.0001409156905330805
+  },
+  {
+   "rho": 0.5,
+   "theory": 0.25,
+   "reported": 0.2503962794435704,
+   "empirical": 0.2166604410140225,
+   "bias": -0.0009116854792265844
+  },
+  {
+   "rho": 0.7,
+   "theory": 0.48999999999999994,
+   "reported": 0.49018859463902387,
+   "empirical": 0.4853026285636387,
+   "bias": 0.0010922190212816763
+  },
+  {
+   "rho": 0.9,
+   "theory": 0.81,
+   "reported": 0.8099227987135449,
+   "empirical": 0.8051369472929261,
+   "bias": -0.00010151735252318661
+  }
+ ],
+ "srm": {
+  "false_alarm_005": 0.04978,
+  "false_alarm_0001": 0.000985,
+  "detect_51_49": 0.99868
+ },
+ "sequential": {
+  "5": {
+   "false_positive_rate": {
+    "fixed": 0.05085,
+    "naive": 0.142,
+    "obrien_fleming": 0.05305,
+    "msprt": 0.00655
+   },
+   "power": {
+    "fixed": 0.802,
+    "naive": 0.852,
+    "obrien_fleming": 0.7923,
+    "msprt": 0.45655
+   },
+   "average_sample": {
+    "fixed": 1.0,
+    "naive": 0.57331,
+    "obrien_fleming": 0.80674,
+    "msprt": 0.8696799999999999
+   }
+  },
+  "14": {
+   "false_positive_rate": {
+    "fixed": 0.04815,
+    "naive": 0.22215,
+    "obrien_fleming": 0.0488,
+    "msprt": 0.00905
+   },
+   "power": {
+    "fixed": 0.79525,
+    "naive": 0.8706,
+    "obrien_fleming": 0.77825,
+    "msprt": 0.4784
+   },
+   "average_sample": {
+    "fixed": 1.0,
+    "naive": 0.4741642857142857,
+    "obrien_fleming": 0.7654035714285714,
+    "msprt": 0.83085
+   }
+  },
+  "28": {
+   "false_positive_rate": {
+    "fixed": 0.05025,
+    "naive": 0.27085,
+    "obrien_fleming": 0.0507,
+    "msprt": 0.0115
+   },
+   "power": {
+    "fixed": 0.8008,
+    "naive": 0.88995,
+    "obrien_fleming": 0.78265,
+    "msprt": 0.4976
+   },
+   "average_sample": {
+    "fixed": 1.0,
+    "naive": 0.4240089285714285,
+    "obrien_fleming": 0.7514446428571429,
+    "msprt": 0.8098053571428571
+   }
+  }
+ },
+ "always_valid_coverage": 0.9888,
+ "multiple_testing": {
+  "fwer_raw": 0.4027,
+  "fwer_holm": 0.0458,
+  "fdr_bh": 0.02585392857142857,
+  "fdr_bound": 0.025
+ },
+ "shrinkage": {
+  "rmse_raw": 0.012992441118493963,
+  "rmse_shrunk": 0.007027620621875934,
+  "coverage_raw": 0.948375,
+  "coverage_shrunk": 0.9505625
+ }
+}
