@@ -3,6 +3,7 @@ name = "abkit"
 version = "0.1.0"
 description = "A/B testing toolkit: design, sanity checks, frequentist and Bayesian analysis, CUPED, sequential testing and automatic decision reports."
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26",
