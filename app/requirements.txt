@@ -1,0 +1,12 @@
+# Used by Streamlit Community Cloud and the Docker image. abkit itself is imported from the repository.
+streamlit>=1.40,<2
+numpy>=1.26
+pandas>=2.2,<4
+scipy>=1.12
+statsmodels>=0.14.2
+pydantic>=2.6,<3
+pyyaml>=6.0
+pyarrow>=15
+matplotlib>=3.8
+python-docx>=1.1
+fpdf2>=2.7.9
