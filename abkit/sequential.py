@@ -16,9 +16,11 @@ import numpy as np
 from scipy import stats
 from scipy.integrate import simpson
 from scipy.optimize import brentq
+from scipy.special import ndtr
 
 Spending = Literal["obrien_fleming", "pocock"]
 _Z_CAP = 8.0
+_SQRT_2PI = np.sqrt(2 * np.pi)
 
 
 def alpha_spent(t: float, alpha: float = 0.05, spending: Spending = "obrien_fleming") -> float:
@@ -46,7 +48,7 @@ def _boundaries(fractions: tuple[float, ...], alpha: float, spending: Spending) 
             limit = z * np.sqrt(t)
             if density.size == 0:
                 return float(2 * stats.norm.sf(limit / step))
-            return float(2 * simpson(density * stats.norm.sf((limit - grid) / step), x=grid))
+            return float(2 * simpson(density * ndtr((grid - limit) / step), x=grid))
 
         # Early O'Brien-Fleming looks spend almost nothing: the boundary is capped at |z| = 8.
         def gap(z: float, target: float = target, crossing: Callable[[float], float] = crossing) -> float:
@@ -58,9 +60,9 @@ def _boundaries(fractions: tuple[float, ...], alpha: float, spending: Spending) 
         limit = z * np.sqrt(t)
         new_grid = np.linspace(-limit, limit, grid_size)
         if density.size == 0:
-            new_density = stats.norm.pdf(new_grid / step) / step
+            new_density = np.exp(-0.5 * (new_grid / step) ** 2) / (step * _SQRT_2PI)
         else:
-            kernel = stats.norm.pdf((new_grid[:, None] - grid[None, :]) / step) / step
+            kernel = np.exp(-0.5 * ((new_grid[:, None] - grid[None, :]) / step) ** 2) / (step * _SQRT_2PI)
             new_density = simpson(kernel * density, x=grid, axis=1)
         grid, density = new_grid, new_density
     return tuple(bounds)

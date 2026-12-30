@@ -109,7 +109,8 @@ def clean(data: pd.DataFrame, config: ExperimentConfig) -> tuple[pd.DataFrame, l
     checks.append(_share_check("missing_values", int(invalid.sum()), len(frame)))
     frame = frame[~invalid]
     _check_metric_values(frame, config)
-    return frame.reset_index(drop=True), checks
+    labels = pd.CategoricalDtype([config.control, config.treatment])
+    return frame.assign(**{c.group: frame[c.group].astype(labels)}).reset_index(drop=True), checks
 
 
 def _check_metric_values(frame: pd.DataFrame, config: ExperimentConfig) -> None:

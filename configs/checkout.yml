@@ -1,0 +1,41 @@
+name: checkout
+title: "Simulated demo: one-page checkout"
+data: data/demo/checkout.parquet
+simulated: true
+hypothesis: A one-page checkout increases the share of visitors who buy.
+null_hypothesis: The one-page checkout does not change the conversion rate.
+control: current
+treatment: one_page
+columns:
+  group: variant
+  user_id: user_id
+  date: date
+  covariate: pre_spend
+  segments: [device, country, customer]
+primary: {name: Conversion rate, type: binary, column: converted}
+secondary:
+  - {name: Revenue per user, type: revenue, column: revenue}
+  - {name: Revenue per session, type: ratio, column: revenue, denominator: sessions}
+guardrails:
+  - {name: Refunds per order, type: ratio, column: refunded, denominator: converted, direction: decrease, margin_rel: 0.20}
+  - {name: Page latency (ms), type: continuous, column: latency_ms, direction: decrease, margin_rel: 0.02}
+design:
+  baseline: 0.12
+  mde_abs: 0.007
+  alpha: 0.05
+  power: 0.8
+  treatment_share: 0.5
+  daily_users: 2850
+  planned_looks: 4
+impact: {monthly_users: 85000, value_per_unit: 12, currency: EUR}
+narrative:
+  background: >-
+    This experiment is simulated, and its true effect is known: one more percentage point of conversion for
+    every type of user, and no change in order value, refunds per order or latency. It shows the features
+    that the public datasets cannot show: a pre-period covariate, revenue, guardrails and dates.
+  data_notes: >-
+    The covariate is the amount spent before the experiment. The generator is simulate_checkout() in
+    abkit/simulate.py.
+  limitations:
+    - The data is simulated. The result says nothing about real checkout pages.
+    - Any difference between segments is noise by construction.

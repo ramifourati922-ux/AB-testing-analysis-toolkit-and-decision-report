@@ -1,0 +1,36 @@
+name: landing_page
+title: "E-commerce landing page: old page vs new page"
+data: data/processed/landing_page.parquet
+hypothesis: The new landing page increases the share of visitors who convert.
+null_hypothesis: The new landing page does not change the conversion rate.
+control: control
+treatment: treatment
+columns:
+  group: group
+  user_id: user_id
+  date: timestamp
+  segments: [day_type, day_part]
+primary: {name: Conversion rate, type: binary, column: converted}
+design:
+  baseline: 0.12
+  mde_abs: 0.006      # 5% relative
+  alpha: 0.05
+  power: 0.8
+  treatment_share: 0.5
+  daily_users: 13300  # average traffic seen in the file
+consistency: {column: landing_page, control: old_page, treatment: new_page}
+impact:
+  monthly_users: 400000  # about 30 days at the traffic seen in the file
+narrative:
+  background: >-
+    An e-commerce site tested a redesigned landing page. Visitors were assigned to the old page (control)
+    or the new page (treatment), and the file records whether each visitor converted.
+  data_notes: >-
+    Some rows contradict themselves: a control user who saw the new page, or a treatment user who saw the
+    old one. We cannot know which field is wrong, so these rows are removed before the analysis instead of
+    being reassigned.
+  limitations:
+    - The file has no guardrail metric (revenue, bounce rate, latency), so harm elsewhere cannot be excluded.
+    - The file has no pre-period covariate, so CUPED cannot be applied.
+    - Segments are limited to the time of the visit. Device and country are not recorded.
+    - The design parameters were written after the data was public. This is a retrospective exercise.

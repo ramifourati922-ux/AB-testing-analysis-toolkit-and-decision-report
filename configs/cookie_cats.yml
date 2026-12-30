@@ -1,0 +1,36 @@
+name: cookie_cats
+title: "Cookie Cats: first gate at level 30 vs level 40"
+data: data/processed/cookie_cats.parquet
+hypothesis: Moving the first gate from level 30 to level 40 increases 7-day retention.
+null_hypothesis: Moving the gate does not change 7-day retention.
+control: gate_30
+treatment: gate_40
+columns:
+  group: version
+  user_id: userid
+primary: {name: Day-7 retention, type: binary, column: retention_7}
+secondary:
+  - {name: Game rounds (14 days), type: revenue, column: sum_gamerounds}
+guardrails:
+  - {name: Day-1 retention, type: binary, column: retention_1, margin_rel: 0.03}
+design:
+  baseline: 0.19
+  mde_abs: 0.01
+  alpha: 0.05
+  power: 0.8
+  treatment_share: 0.5
+narrative:
+  background: >-
+    Cookie Cats is a mobile puzzle game. A gate forces players to wait or pay before going on. The studio
+    tested whether a later first gate (level 40 instead of level 30) keeps more players in the game. Day-7
+    retention is the primary metric because it is closer to long-term value than day-1 retention.
+  data_notes: >-
+    Game rounds are counts with many zeros and a very long tail. One control player has an implausibly high
+    number of rounds. It is kept in the data, which is why the mean is reported next to the median, the
+    rank test and the bootstrap. The metric uses the "revenue" type, which means "zero-inflated and
+    heavy-tailed" and does not mean money.
+  limitations:
+    - Installation dates are not recorded, so novelty, seasonality and the duration of the test cannot be checked.
+    - Many players never reached level 30 and never saw any gate. This dilutes the measured effect.
+    - The file has no revenue, although the gate also exists to sell. The financial effect is unknown.
+    - The design parameters were written after the data was public. This is a retrospective exercise.

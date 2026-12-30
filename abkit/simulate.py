@@ -114,11 +114,11 @@ def _revenue(latent: np.ndarray, model: RevenueModel, rng: np.random.Generator) 
 CHECKOUT_TRUTH = {"conversion_lift": 0.010, "aov_lift": 0.0, "refund_lift": 0.0}
 
 
-def simulate_checkout(n: int = 60_000, seed: int = 2026) -> pd.DataFrame:
+def simulate_checkout(n: int = 80_000, seed: int = 2026) -> pd.DataFrame:
     """Synthetic 'one-page checkout' experiment with every feature the toolkit handles.
 
     Truth: +1.0 pp conversion for everybody (no segment heterogeneity), no change in order value,
-    refund rate or latency. Pre-period spend is correlated with conversion and revenue.
+    refunds per order or latency. Pre-period spend is correlated with conversion and revenue.
     """
     rng = np.random.default_rng(seed)
     treated = assign(n, 0.5, rng)
@@ -130,7 +130,7 @@ def simulate_checkout(n: int = 60_000, seed: int = 2026) -> pd.DataFrame:
     converted = stats.norm.cdf(z) > 1 - (base + CHECKOUT_TRUTH["conversion_lift"] * treated)
     amount = np.exp(3.6 + 0.35 * activity + rng.normal(0, 0.6, n))
     revenue = np.where(converted, amount, 0.0)
-    refunded = converted & (rng.random(n) < 0.05)
+    refunded = converted & (rng.random(n) < 0.08)
     return pd.DataFrame(
         {
             "user_id": np.arange(1, n + 1),

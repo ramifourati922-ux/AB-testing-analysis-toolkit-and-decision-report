@@ -1,0 +1,33 @@
+name: marketing
+title: "Marketing campaign: ads vs public service announcement"
+data: data/demo/marketing.parquet
+hypothesis: Showing the ad campaign increases the share of users who buy.
+null_hypothesis: The ad campaign does not change the conversion rate.
+control: psa
+treatment: ad
+columns:
+  group: test_group
+  user_id: user_id
+primary: {name: Conversion rate, type: binary, column: converted}
+design:
+  baseline: 0.02
+  mde_abs: 0.003      # 15% relative
+  alpha: 0.05
+  power: 0.8
+  treatment_share: 0.96
+narrative:
+  background: >-
+    A company showed its ads to most users, and a public service announcement (PSA) of the same size and in
+    the same place to a small control group. The comparison measures how many purchases the ads caused, and
+    does not count people who would have bought anyway.
+  data_notes: >-
+    The planned split is not documented. The observed split is almost exactly 96/4, so 96/4 is used as the
+    plan. The sample ratio check is therefore weaker here than in a test with a documented split. The
+    columns "total ads", "most ads day" and "most ads hour" are measured after assignment, so they are not
+    used as segments: slicing by them would compare groups that are no longer comparable.
+  limitations:
+    - The cost of the campaign is not in the file. "Ship" means the ads work, not that they are profitable.
+    - Dates are not recorded, so novelty, ad fatigue and the duration of the test cannot be checked.
+    - The file has no guardrail metric (unsubscribes, complaints).
+    - Heavy exposure and buying are correlated in the file. This is not evidence that more ads cause more sales.
+    - The design parameters were written after the data was public. This is a retrospective exercise.

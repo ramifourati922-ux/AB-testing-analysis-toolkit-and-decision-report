@@ -63,7 +63,7 @@ def test_mann_whitney():
 @pytest.mark.parametrize("statistic", ["mean", "median"])
 @pytest.mark.parametrize("method", ["percentile", "bca"])
 def test_bootstrap_matches_scipy(statistic, method):
-    ours = fq.bootstrap_ci(A, B, statistic, method, n_boot=20_000)
+    ours = {ci.method: ci for ci in fq.bootstrap_cis(A, B, statistic, n_boot=20_000)}[method]
     f = getattr(np, statistic)
     theirs = stats.bootstrap(
         (B, A), lambda x, y, axis: f(x, axis=axis) - f(y, axis=axis),
@@ -72,6 +72,15 @@ def test_bootstrap_matches_scipy(statistic, method):
     width = theirs.high - theirs.low
     assert ours.ci_low == pytest.approx(theirs.low, abs=0.05 * width)
     assert ours.ci_high == pytest.approx(theirs.high, abs=0.05 * width)
+
+
+@pytest.mark.parametrize("zeros", [0.40, 0.4995, 0.7])
+@pytest.mark.parametrize("statistic", ["mean", "median"])
+def test_zero_inflated_shortcut_matches_plain_resampling(zeros, statistic):
+    values = np.where(RNG.random(2001) < zeros, 0.0, RNG.lognormal(0, 1, 2001))
+    fast = fq._resample(values, statistic, 6000, RNG)
+    plain = getattr(np, statistic)(values[RNG.integers(0, 2001, (6000, 2001))], axis=1)
+    assert stats.ks_2samp(fast, plain).pvalue > 0.001
 
 
 def test_multinomial_shortcut_matches_plain_resampling():

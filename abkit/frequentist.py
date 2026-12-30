@@ -160,15 +160,14 @@ Statistic = Literal["mean", "median"]
 
 
 def _resample(values: np.ndarray, statistic: Statistic, n_boot: int, rng: np.random.Generator) -> np.ndarray:
-    """Bootstrap distribution of a mean or a median.
-
-    Resampling n values with replacement is the same as drawing multinomial counts over the distinct
-    values, which is much faster for metrics with many ties (zeros, counts).
-    """
+    """Bootstrap distribution of a mean or a median, with exact shortcuts for metrics with many ties."""
     n = len(values)
-    out = np.empty(n_boot)
     unique, counts = np.unique(values, return_counts=True)
+    if counts[0] >= 0.3 * n and len(unique) > 500:
+        return _resample_atom(values, float(unique[0]), statistic, n_boot, rng)
+    out = np.empty(n_boot)
     if len(unique) <= n / 4:
+        # Resampling n values is the same as drawing multinomial counts over the distinct values.
         for start in range(0, n_boot, 500):
             size = min(500, n_boot - start)
             draws = rng.multinomial(n, counts / n, size=size)
@@ -180,11 +179,33 @@ def _resample(values: np.ndarray, statistic: Statistic, n_boot: int, rng: np.ran
                 high = unique[(cumulative > n // 2).argmax(axis=1)]
                 out[start : start + size] = (low + high) / 2
         return out
-    chunk = max(1, min(n_boot, 20_000_000 // n))
+    chunk = max(1, min(n_boot, 5_000_000 // n))
     function: Callable[..., np.ndarray] = np.mean if statistic == "mean" else np.median
     for start in range(0, n_boot, chunk):
         size = min(chunk, n_boot - start)
         out[start : start + size] = function(values[rng.integers(0, n, (size, n))], axis=1)
+    return out
+
+
+def _resample_atom(
+    values: np.ndarray, atom: float, statistic: Statistic, n_boot: int, rng: np.random.Generator
+) -> np.ndarray:
+    """Metrics with a big mass at their minimum (zero revenue): only the other values are resampled."""
+    n = len(values)
+    rest = values[values > atom]
+    out = np.empty(n_boot)
+    for i, k in enumerate(rng.binomial(n, len(rest) / n, n_boot)):
+        sample = rest[rng.integers(0, len(rest), k)]
+        n_atom = n - k
+        if statistic == "mean":
+            out[i] = (sample.sum() + n_atom * atom) / n
+        elif n // 2 < n_atom:
+            out[i] = atom
+        else:
+            ranks = [max((n - 1) // 2 - n_atom, 0), n // 2 - n_atom]
+            part = np.partition(sample, ranks)
+            low = atom if (n - 1) // 2 < n_atom else part[ranks[0]]
+            out[i] = (low + part[ranks[1]]) / 2
     return out
 
 
@@ -200,37 +221,39 @@ def _jackknife(values: np.ndarray, statistic: Statistic) -> np.ndarray:
     return (ordered[lo + (index <= lo)] + ordered[hi + (index <= hi)]) / 2
 
 
-def bootstrap_ci(
+def bootstrap_cis(
     control: np.ndarray,
     treatment: np.ndarray,
     statistic: Statistic = "mean",
-    method: Literal["percentile", "bca"] = "bca",
     alpha: float = 0.05,
     n_boot: int = 4000,
     seed: int = 0,
-) -> BootstrapCI:
-    """Bootstrap interval for the difference in means or medians (treatment minus control)."""
+) -> tuple[BootstrapCI, BootstrapCI]:
+    """Percentile and BCa intervals for the difference in means or medians, from the same resamples."""
     c, t = np.asarray(control, dtype=float), np.asarray(treatment, dtype=float)
     rng = np.random.default_rng(seed)
     function = np.mean if statistic == "mean" else np.median
     estimate = float(function(t) - function(c))
     boot = _resample(t, statistic, n_boot, rng) - _resample(c, statistic, n_boot, rng)
     levels = np.array([alpha / 2, 1 - alpha / 2])
-    if method == "bca":
-        # Ties count for one half, so that discrete statistics are not pushed to one side.
-        below = ((boot < estimate).sum() + 0.5 * (boot == estimate).sum()) / n_boot
-        z0 = ndtri(np.clip(below, 1 / (n_boot + 1), n_boot / (n_boot + 1)))
-        num, den = 0.0, 0.0
-        for values, sign in ((t, 1.0), (c, -1.0)):
-            jack = _jackknife(values, statistic)
-            influence = sign * (jack.mean() - jack) * (len(values) - 1)
-            num += (influence**3).sum() / len(values) ** 3
-            den += (influence**2).sum() / len(values) ** 2
-        accel = num / (6 * den**1.5) if den > 0 else 0.0
-        z = ndtri(levels)
-        levels = ndtr(z0 + (z0 + z) / (1 - accel * (z0 + z)))
-    low, high = np.quantile(boot, levels)
-    return BootstrapCI(statistic, estimate, float(low), float(high), method, n_boot)
+    # Ties count for one half, so that discrete statistics are not pushed to one side.
+    below = ((boot < estimate).sum() + 0.5 * (boot == estimate).sum()) / n_boot
+    z0 = ndtri(np.clip(below, 1 / (n_boot + 1), n_boot / (n_boot + 1)))
+    num, den = 0.0, 0.0
+    for values, sign in ((t, 1.0), (c, -1.0)):
+        jack = _jackknife(values, statistic)
+        influence = sign * (jack.mean() - jack) * (len(values) - 1)
+        num += (influence**3).sum() / len(values) ** 3
+        den += (influence**2).sum() / len(values) ** 2
+    accel = num / (6 * den**1.5) if den > 0 else 0.0
+    z = ndtri(levels)
+    adjusted = ndtr(z0 + (z0 + z) / (1 - accel * (z0 + z)))
+    p_low, p_high = np.quantile(boot, levels)
+    b_low, b_high = np.quantile(boot, adjusted)
+    return (
+        BootstrapCI(statistic, estimate, float(p_low), float(p_high), "percentile", n_boot),
+        BootstrapCI(statistic, estimate, float(b_low), float(b_high), "bca", n_boot),
+    )
 
 
 # --- Multiple testing ------------------------------------------------------------------------------
