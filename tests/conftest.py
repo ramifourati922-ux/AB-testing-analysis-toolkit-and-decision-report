@@ -1,6 +1,12 @@
-import pytest
+import os
 
-from abkit.config import ExperimentConfig
+# One BLAS thread per pytest worker: more only makes the workers fight for the CPU.
+for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_name, "1")
+
+import pytest  # noqa: E402
+
+from abkit.config import ExperimentConfig  # noqa: E402
 
 
 @pytest.fixture
