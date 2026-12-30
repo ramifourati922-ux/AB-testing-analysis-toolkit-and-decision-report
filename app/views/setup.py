@@ -5,7 +5,7 @@ import streamlit as st
 from pydantic import ValidationError
 
 from abkit.config import ExperimentConfig
-from app.state import demo_data, demos, set_experiment
+from app.state import demo_data, demos, guess_columns, set_experiment
 from app.strings import labels, ui
 
 
@@ -22,9 +22,10 @@ def show_demo() -> None:
         st.success(ui("loaded"))
 
 
-def optional(label: str, columns: list[str], key: str) -> str | None:
+def optional(label: str, columns: list[str], key: str, default: str | None = None) -> str | None:
     none = ui("no_column")
-    choice = st.selectbox(label, [none, *columns], key=key)
+    index = columns.index(default) + 1 if default in columns else 0
+    choice = st.selectbox(label, [none, *columns], index=index, key=key)
     return None if choice == none else choice
 
 
@@ -50,6 +51,7 @@ def show_upload() -> None:
         st.error(ui("one_group"))
         return
 
+    user_guess, date_guess = guess_columns(data)
     st.subheader(ui("columns"))
     left, right = st.columns(2)
     with left:
@@ -57,8 +59,8 @@ def show_upload() -> None:
         values = sorted(data[group].dropna().astype(str).unique())
         control = st.selectbox(ui("control"), values)
         treatment = st.selectbox(ui("treatment"), [x for x in values if x != control])
-        others = [c for c in numeric if c != group]
-        metric = st.selectbox(ui("metric"), others)
+        others = [c for c in numeric if c not in (group, user_guess)]
+        metric = st.selectbox(ui("metric"), others, index=None)
         kinds = ["binary", "continuous", "revenue", "ratio"]
         is_binary = metric is not None and data[metric].dropna().isin([0, 1]).all()
         kind = st.selectbox(ui("mtype"), kinds, index=0 if is_binary else 1, format_func=labels("ty_", kinds))
@@ -67,8 +69,8 @@ def show_upload() -> None:
         )
         lower = st.checkbox(ui("lower_better"))
     with right:
-        user = optional(ui("user"), columns, "col_user")
-        date = optional(ui("date"), columns, "col_date")
+        user = optional(ui("user"), columns, "col_user", user_guess)
+        date = optional(ui("date"), columns, "col_date", date_guess)
         covariate = optional(ui("covariate"), [c for c in others if c != metric], "col_cov")
         segments = st.multiselect(
             ui("segments"), [c for c in few if c not in (group, metric)], help=ui("segments_help")
@@ -77,6 +79,7 @@ def show_upload() -> None:
             ui("guardrails"), [c for c in others if c != metric], help=ui("guardrails_help")
         )
     if metric is None:
+        st.info(ui("pick_metric"))
         return
 
     st.subheader(ui("plan"))

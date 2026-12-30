@@ -31,6 +31,17 @@ def demo_data(path: str) -> pd.DataFrame:
     return read_table(ROOT / path)
 
 
+def guess_columns(data: pd.DataFrame) -> tuple[str | None, str | None]:
+    """Likely user ID and date columns, used as defaults in the upload form."""
+    names = {c: c.lower().replace(" ", "_") for c in data.columns}
+    user = next(
+        (c for c, n in names.items() if n == "id" or n.endswith("_id") or n in ("userid", "user", "uid")),
+        None,
+    )
+    date = next((c for c, n in names.items() if "date" in n or "timestamp" in n), None)
+    return user, date
+
+
 def set_experiment(config: ExperimentConfig, data: pd.DataFrame) -> None:
     st.session_state["experiment"] = (config, data)
     st.session_state["analyses"] = {}

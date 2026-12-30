@@ -80,6 +80,10 @@ UI: dict[str, tuple[str, str]] = {
     "mde": ("Minimum useful effect (absolute)", "Effet minimal utile (absolu)"),
     "share": ("Planned share of the treatment group", "Part prévue du groupe traitement"),
     "analyse": ("Analyse", "Analyser"),
+    "pick_metric": (
+        "Choose the primary metric to continue.",
+        "Choisissez la métrique principale pour continuer.",
+    ),
     "one_group": (
         "The group column needs at least two values.",
         "La colonne de groupe doit contenir au moins deux valeurs.",

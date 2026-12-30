@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 pytest.importorskip("streamlit")
@@ -7,6 +8,7 @@ from streamlit.testing.v1 import AppTest
 
 from abkit.config import load_config
 from abkit.simulate import simulate_checkout
+from app.state import guess_columns
 from app.strings import UI
 from tests.test_report import fields
 
@@ -31,6 +33,11 @@ def open_page(name, lang="en", experiment=False):
 def test_strings_have_both_languages():
     for key, (en, fr) in UI.items():
         assert fields(en) == fields(fr), key
+
+
+def test_column_guesses():
+    assert guess_columns(simulate_checkout(10)) == ("user_id", "date")
+    assert guess_columns(pd.DataFrame({"paid": [1], "group": [0]})) == (None, None)
 
 
 @pytest.mark.parametrize("lang", ["en", "fr"])
