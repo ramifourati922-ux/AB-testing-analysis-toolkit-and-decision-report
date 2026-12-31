@@ -8,6 +8,8 @@ rates are [below](#does-it-work-measured-error-rates).
 
 **Live demo:** _link to add after deployment_ ([how to deploy](docs/deploy.md))
 
+![20-second demo: the peeking trap, its correction, and a "keep running" decision](docs/images/demo.gif)
+
 ![Results page](docs/images/app_results.png)
 
 ## What it does
